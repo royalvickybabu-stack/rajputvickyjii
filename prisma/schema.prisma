@@ -1,5 +1,8 @@
+
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+  runtime  = "cloudflare"
 }
 
 datasource db {
@@ -94,6 +97,7 @@ model Survey {
   image       String?
   type        String           @default("POLL")
   published   Boolean          @default(false)
+  ended       Boolean          @default(false)
   startsAt    DateTime?
   endsAt      DateTime?
   createdAt   DateTime         @default(now())

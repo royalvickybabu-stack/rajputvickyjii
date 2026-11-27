@@ -17,6 +17,7 @@ type Survey = {
   image: string | null;
   type: string;
   published: boolean;
+  ended: boolean;
   createdAt: string;
   _count?: {
     votes: number;
@@ -241,6 +242,28 @@ fileRefs.current.forEach((input) => {
     }
   }
 
+
+  async function toggleSurveyEnded(survey: Survey) {
+    const nextEnded = !survey.ended;
+    const confirmText = nextEnded
+      ? "Survey samapt karne par voting aur answers band ho jayenge. Kya aap aage badhna chahte hain?"
+      : "Kya aap is survey ko dobara shuru karna chahte hain?";
+    if (!window.confirm(confirmText)) return;
+
+    try {
+      const res = await fetch(`/api/surveys/${survey.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ended: nextEnded }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Survey status update nahi hua.");
+      setMessage(nextEnded ? "Survey samapt kar diya gaya." : "Survey dobara shuru kar diya gaya.");
+      await loadSurveys();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Survey status update nahi hua.");
+    }
+  }
   async function deleteSurvey(id: number) {
     if (
       !window.confirm(
@@ -497,11 +520,12 @@ fileRefs.current.forEach((input) => {
 
                 <div>
                   <h3 className="font-bold">{survey.title}</h3>
+                  <p className="mt-1 text-xs text-gray-500">Created: {new Date(survey.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</p>
                   <p className="mt-1 text-sm text-gray-500">
                     {survey.type === "POLL" ? "Option Poll" : "Direct Answer"}
-                    {" Ã‚Â· "}
+                    {" | "}
                     {survey._count?.votes ?? 0} votes
-                    {" Ã‚Â· "}
+                    {" | "}
                     {survey._count?.responses ?? 0} answers
                   </p>
                   <span
@@ -513,6 +537,11 @@ fileRefs.current.forEach((input) => {
                   >
                     {survey.published ? "Published" : "Draft"}
                   </span>
+                  {survey.ended && (
+                    <span className="ml-2 mt-2 inline-block rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
+                      Survey Samapt
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -520,14 +549,21 @@ fileRefs.current.forEach((input) => {
                 <button
                   type="button"
                   onClick={() => editSurvey(survey)}
-                  className="rounded-lg border px-4 py-2 text-sm"
+                  className="cursor-pointer rounded-lg border px-4 py-2 text-sm"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
+                  onClick={() => toggleSurveyEnded(survey)}
+                  className={`cursor-pointer rounded-lg border px-4 py-2 text-sm ${survey.ended ? "border-green-200 text-green-700" : "border-orange-200 text-orange-700"}`}
+                >
+                  {survey.ended ? "Dobara Shuru Karein" : "Survey Samapt"}
+                </button>
+                <button
+                  type="button"
                   onClick={() => deleteSurvey(survey.id)}
-                  className="rounded-lg border border-red-200 px-4 py-2 text-sm text-red-600"
+                  className="cursor-pointer rounded-lg border border-red-200 px-4 py-2 text-sm text-red-600"
                 >
                   Delete
                 </button>

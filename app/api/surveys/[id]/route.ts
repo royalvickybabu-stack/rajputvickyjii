@@ -339,3 +339,27 @@ export async function DELETE(request: Request, context: Context) {
     return error("Survey delete failed.", 500);
   }
 }
+
+export async function PATCH(request: Request, context: Context) {
+  try {
+    const isAdmin = await isAdminAuthenticated();
+    if (!isAdmin) return error("Unauthorized.", 401);
+
+    const id = await getSurveyId(context);
+    const body = await request.json();
+
+    if (typeof body.ended !== "boolean") {
+      return error("Invalid survey status.");
+    }
+
+    const survey = await prisma.survey.update({
+      where: { id },
+      data: { ended: body.ended },
+    });
+
+    return NextResponse.json({ success: true, survey });
+  } catch (err) {
+    console.error("PATCH /api/surveys/[id] error:", err);
+    return error("Survey status update failed.", 500);
+  }
+}

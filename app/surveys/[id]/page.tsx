@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -34,6 +34,7 @@ type Survey = {
   description: string | null;
   type: "POLL" | "DIRECT";
   published: boolean;
+  ended: boolean;
   startsAt: string | null;
   endsAt: string | null;
   options: Option[];
@@ -86,7 +87,8 @@ export default function SurveyDetailPage() {
   }, [loadSurvey]);
 
   const isClosed = survey
-    ? (survey.startsAt !== null &&
+    ? survey.ended ||
+      (survey.startsAt !== null &&
         new Date(survey.startsAt).getTime() > Date.now()) ||
       (survey.endsAt !== null &&
         new Date(survey.endsAt).getTime() < Date.now())
@@ -225,8 +227,15 @@ export default function SurveyDetailPage() {
                 ? `${totalVotes} votes`
                 : `${survey._count.responses} responses`}
             </span>
-            <span>{isClosed ? "Voting closed" : "Accepting responses"}</span>
+            <span>{survey.ended ? "यह सर्वेक्षण समाप्त हो चुका है" : isClosed ? "Voting closed" : "Accepting responses"}</span>
           </div>
+          {survey.ended && (
+            <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center font-semibold text-red-700">
+              यह सर्वेक्षण समाप्त हो चुका है। अब वोट या जवाब दर्ज नहीं किए जा सकते।
+            </div>
+          )}
+
+          
 
           {error && (
             <div className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">

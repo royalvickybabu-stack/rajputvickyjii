@@ -584,12 +584,20 @@ export default function AdminPage() {
             </p>
           </div>
 
-          <Link
-            href="/"
-            className="rounded-lg bg-black px-5 py-2.5 font-semibold text-white transition hover:bg-gray-800"
-          >
-            Website
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+  <Link
+    href="/admin/surveys"
+    className="cursor-pointer rounded-lg bg-purple-600 px-5 py-2.5 font-semibold text-white transition hover:bg-purple-700"
+  >
+    Surveys
+  </Link>
+  <Link
+    href="/"
+    className="cursor-pointer rounded-lg bg-black px-5 py-2.5 font-semibold text-white transition hover:bg-gray-800"
+  >
+    Website
+  </Link>
+</div>
         </div>
       </header>
 

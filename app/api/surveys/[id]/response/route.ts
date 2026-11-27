@@ -47,6 +47,7 @@ export async function POST(request: Request, context: Context) {
       where: {
         id: surveyId,
         published: true,
+          ended: false,
         type: "DIRECT",
         AND: [
           { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
