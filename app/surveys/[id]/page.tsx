@@ -62,6 +62,8 @@ export default function SurveyDetailPage() {
 
   const loadSurvey = useCallback(async () => {
     try {
+      setError("");
+
       const response = await fetch(`/api/surveys/${id}`, {
         cache: "no-store",
       });
@@ -172,10 +174,19 @@ export default function SurveyDetailPage() {
     }
   }
 
+  // Loading UI
   if (loading) {
     return (
-      <main className="min-h-screen bg-gray-50 p-10 text-center">
-        Survey load ho raha hai...
+      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
+        <div className="flex flex-col items-center gap-3 rounded-xl bg-white p-8 shadow-sm">
+          <div className="h-9 w-9 animate-spin rounded-full border-4 border-gray-200 border-t-red-600" />
+          <p className="text-base font-semibold text-gray-900">
+            सर्वे लोड हो रहा है...
+          </p>
+          <p className="text-sm text-gray-600">
+            कृपया प्रतीक्षा करें
+          </p>
+        </div>
       </main>
     );
   }
@@ -183,8 +194,13 @@ export default function SurveyDetailPage() {
   if (!survey) {
     return (
       <main className="min-h-screen bg-gray-50 p-10 text-center">
-        <h1 className="text-xl font-bold">Survey nahi mila.</h1>
-        <Link href="/surveys" className="mt-4 inline-block text-red-600">
+        <h1 className="text-xl font-bold text-gray-900">
+          Survey nahi mila.
+        </h1>
+        <Link
+          href="/surveys"
+          className="mt-4 inline-block text-red-600"
+        >
           Back to Surveys
         </Link>
       </main>
@@ -205,7 +221,9 @@ export default function SurveyDetailPage() {
 
         <article className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
           <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-            {survey.type === "POLL" ? "PUBLIC POLL" : "DIRECT ANSWER SURVEY"}
+            {survey.type === "POLL"
+              ? "PUBLIC POLL"
+              : "DIRECT ANSWER SURVEY"}
           </span>
 
           <h1 className="mt-5 text-2xl font-bold leading-snug text-gray-900 sm:text-3xl">
@@ -217,8 +235,12 @@ export default function SurveyDetailPage() {
               {survey.description}
             </p>
           )}
+
           <div className="mt-4">
-            <NewsShareActions title={survey.title} showComments={false} />
+            <NewsShareActions
+              title={survey.title}
+              showComments={false}
+            />
           </div>
 
           <div className="mt-5 flex flex-wrap gap-4 border-b border-gray-100 pb-5 text-sm text-gray-500">
@@ -227,15 +249,21 @@ export default function SurveyDetailPage() {
                 ? `${totalVotes} votes`
                 : `${survey._count.responses} responses`}
             </span>
-            <span>{survey.ended ? "à¤¯à¤¹ à¤¸à¤°à¥à¤µà¥‡à¤•à¥à¤·à¤£ à¤¸à¤®à¤¾à¤ªà¥à¤¤ à¤¹à¥‹ à¤šà¥à¤•à¤¾ à¤¹à¥ˆ" : isClosed ? "Voting closed" : "Accepting responses"}</span>
+
+            <span>
+              {survey.ended
+                ? "यह सर्वेक्षण समाप्त हो चुका है"
+                : isClosed
+                  ? "Voting closed"
+                  : "Accepting responses"}
+            </span>
           </div>
+
           {survey.ended && (
             <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center font-semibold text-red-700">
-              à¤¯à¤¹ à¤¸à¤°à¥à¤µà¥‡à¤•à¥à¤·à¤£ à¤¸à¤®à¤¾à¤ªà¥à¤¤ à¤¹à¥‹ à¤šà¥à¤•à¤¾ à¤¹à¥ˆà¥¤ à¤…à¤¬ à¤µà¥‹à¤Ÿ à¤¯à¤¾ à¤œà¤µà¤¾à¤¬ à¤¦à¤°à¥à¤œ à¤¨à¤¹à¥€à¤‚ à¤•à¤¿à¤ à¤œà¤¾ à¤¸à¤•à¤¤à¥‡à¥¤
+              यह सर्वेक्षण समाप्त हो चुका है। अब वोट या जवाब दर्ज नहीं किए जा सकते।
             </div>
           )}
-
-          
 
           {error && (
             <div className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">
@@ -344,7 +372,9 @@ export default function SurveyDetailPage() {
 
               <button
                 onClick={submitAnswer}
-                disabled={submitting || !name.trim() || !answer.trim()}
+                disabled={
+                  submitting || !name.trim() || !answer.trim()
+                }
                 className="w-full rounded-lg bg-red-600 px-5 py-3 font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:opacity-100"
               >
                 {submitting ? "Submitting..." : "Submit Answer"}
@@ -374,7 +404,9 @@ export default function SurveyDetailPage() {
                     totalVotes > 0 &&
                     votes ===
                       Math.max(
-                        ...survey.options.map((item) => item._count.votes)
+                        ...survey.options.map(
+                          (item) => item._count.votes
+                        )
                       );
 
                   return (
@@ -382,6 +414,7 @@ export default function SurveyDetailPage() {
                       <div className="mb-2 flex items-center justify-between gap-3">
                         <span className="font-semibold text-gray-800">
                           {option.text}
+
                           {highest && (
                             <span className="ml-2 text-xs font-bold text-green-600">
                               LEADING
@@ -417,7 +450,7 @@ export default function SurveyDetailPage() {
 
               {survey.votes.length === 0 ? (
                 <p className="text-sm text-gray-500">
-                  à¤…à¤­à¥€ à¤¤à¤• à¤•à¥‹à¤ˆ à¤¸à¤¾à¤°à¥à¤µà¤œà¤¨à¤¿à¤• à¤Ÿà¤¿à¤ªà¥à¤ªà¤£à¥€ à¤¨à¤¹à¥€à¤‚ à¤†à¤ˆ à¤¹à¥ˆà¥¤
+                  अभी तक कोई सार्वजनिक टिप्पणी नहीं आई है।
                 </p>
               ) : (
                 <div className="space-y-4">
@@ -429,9 +462,11 @@ export default function SurveyDetailPage() {
                       <p className="font-semibold text-gray-800">
                         {item.name || "Anonymous"}
                       </p>
+
                       <p className="mt-2 whitespace-pre-wrap text-sm text-gray-600">
                         {item.comment}
                       </p>
+
                       <p className="mt-2 text-xs text-gray-400">
                         {new Date(item.createdAt).toLocaleString("en-IN")}
                       </p>
@@ -462,9 +497,11 @@ export default function SurveyDetailPage() {
                       <p className="font-semibold text-gray-800">
                         {item.name}
                       </p>
+
                       <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-600">
                         {item.content}
                       </p>
+
                       <p className="mt-2 text-xs text-gray-400">
                         {new Date(item.createdAt).toLocaleString("en-IN")}
                       </p>
@@ -479,12 +516,3 @@ export default function SurveyDetailPage() {
     </main>
   );
 }
-
-
-
-
-
-
-
-
-
