@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -227,11 +227,11 @@ export default function SurveyDetailPage() {
                 ? `${totalVotes} votes`
                 : `${survey._count.responses} responses`}
             </span>
-            <span>{survey.ended ? "यह सर्वेक्षण समाप्त हो चुका है" : isClosed ? "Voting closed" : "Accepting responses"}</span>
+            <span>{survey.ended ? "à¤¯à¤¹ à¤¸à¤°à¥à¤µà¥‡à¤•à¥à¤·à¤£ à¤¸à¤®à¤¾à¤ªà¥à¤¤ à¤¹à¥‹ à¤šà¥à¤•à¤¾ à¤¹à¥ˆ" : isClosed ? "Voting closed" : "Accepting responses"}</span>
           </div>
           {survey.ended && (
             <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center font-semibold text-red-700">
-              यह सर्वेक्षण समाप्त हो चुका है। अब वोट या जवाब दर्ज नहीं किए जा सकते।
+              à¤¯à¤¹ à¤¸à¤°à¥à¤µà¥‡à¤•à¥à¤·à¤£ à¤¸à¤®à¤¾à¤ªà¥à¤¤ à¤¹à¥‹ à¤šà¥à¤•à¤¾ à¤¹à¥ˆà¥¤ à¤…à¤¬ à¤µà¥‹à¤Ÿ à¤¯à¤¾ à¤œà¤µà¤¾à¤¬ à¤¦à¤°à¥à¤œ à¤¨à¤¹à¥€à¤‚ à¤•à¤¿à¤ à¤œà¤¾ à¤¸à¤•à¤¤à¥‡à¥¤
             </div>
           )}
 
@@ -305,15 +305,6 @@ export default function SurveyDetailPage() {
                   onChange={(e) => setName(e.target.value)}
                   maxLength={80}
                   placeholder="Your name (optional)"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder:text-gray-500 outline-none focus:border-red-500"
-                />
-
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  maxLength={1000}
-                  rows={3}
-                  placeholder="Comment (optional)"
                   className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder:text-gray-500 outline-none focus:border-red-500"
                 />
 
@@ -426,7 +417,7 @@ export default function SurveyDetailPage() {
 
               {survey.votes.length === 0 ? (
                 <p className="text-sm text-gray-500">
-                  अभी तक कोई सार्वजनिक टिप्पणी नहीं आई है।
+                  à¤…à¤­à¥€ à¤¤à¤• à¤•à¥‹à¤ˆ à¤¸à¤¾à¤°à¥à¤µà¤œà¤¨à¤¿à¤• à¤Ÿà¤¿à¤ªà¥à¤ªà¤£à¥€ à¤¨à¤¹à¥€à¤‚ à¤†à¤ˆ à¤¹à¥ˆà¥¤
                 </p>
               ) : (
                 <div className="space-y-4">

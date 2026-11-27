@@ -1,4 +1,4 @@
-
+﻿
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { prisma } from "@/lib/prisma";
@@ -28,14 +28,13 @@ export async function POST(request: Request, context: Context) {
 
     const optionId = Number(body.optionId);
     const name = typeof body.name === "string" ? body.name.trim() : "";
-    const comment = typeof body.comment === "string" ? body.comment.trim() : "";
 
     if (!Number.isSafeInteger(optionId) || optionId <= 0) {
       return error("Please select a valid option.");
     }
 
-    if (name.length > 80 || comment.length > 1000) {
-      return error("Name or comment is too long.");
+    if (name.length > 80) {
+      return error("Name is too long.");
     }
 
     const now = new Date();
@@ -85,7 +84,7 @@ export async function POST(request: Request, context: Context) {
         optionId,
         voterKey,
         name: name || null,
-        comment: comment || null,
+        comment: null,
       },
     });
 
