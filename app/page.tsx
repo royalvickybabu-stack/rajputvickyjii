@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+﻿
 import { prisma } from "@/lib/prisma";
 import { stripNewsHtml } from "@/lib/news-content";
 import LatestNewsTicker from "@/app/components/LatestNewsTicker";
@@ -10,7 +10,7 @@ function getNewsUrl(slug: string) {
 }
 
 export default async function Home() {
-  let news: Awaited<ReturnType<typeof prisma.news.findMany>> = [];
+  let news: Array<{ id: number; title: string; slug: string; shortContent: string | null; image: string | null; category: string; createdAt: Date }> = [];
   let loadError = false;
   let latestSurvey: { id: number; title: string } | null = null;
 
@@ -26,13 +26,14 @@ export default async function Home() {
 
   try {
     latestSurvey = await prisma.survey.findFirst({
-      where: { published: true },
+      where: { published: true, ended: false },
       orderBy: { createdAt: "desc" },
       select: { id: true, title: true },
     });
   } catch (error) {
     console.error("Homepage survey loading error:", error);
   }
+
   const shortNews = news.filter(
     (item) => item.shortContent?.trim()
   );
@@ -46,14 +47,21 @@ export default async function Home() {
   const bottomNews = normalNews.slice(5, 10);
   const olderNews = normalNews.slice(10);
 
-
+  let mainNewsContent = "";
+  if (mainNews) {
+    const featuredContent = await prisma.news.findUnique({
+      where: { id: mainNews.id },
+      select: { content: true },
+    });
+    mainNewsContent = featuredContent?.content ?? "";
+  }
 
   return (
     <main className="min-h-screen bg-gray-100 text-gray-900">
       {/* TRENDING */}
-<LatestNewsTicker news={normalNews.slice(0, 5)} />
+      <LatestNewsTicker news={normalNews.slice(0, 5)} />
 
-{/* AD SPACE */}
+      {/* AD SPACE */}
       <div className="mx-auto max-w-7xl px-4">
         <div className="h-8 w-full sm:h-24" />
       </div>
@@ -61,7 +69,7 @@ export default async function Home() {
       {/* LATEST PUBLISHED SURVEY */}
       {latestSurvey && (
         <div className="mx-auto max-w-7xl px-4">
-          <Link
+          <a
             href={`/surveys/${latestSurvey.id}`}
             className="flex flex-col gap-3 rounded-xl border border-red-200 bg-white p-4 shadow-sm transition hover:border-red-400 hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-5"
           >
@@ -76,9 +84,10 @@ export default async function Home() {
             <span className="shrink-0 rounded-lg bg-red-600 px-5 py-3 text-center text-sm font-bold text-white">
               अपना वोट दें →
             </span>
-          </Link>
+          </a>
         </div>
       )}
+
       {/* MAIN CONTENT */}
       <div className="mx-auto max-w-7xl px-2 py-2 sm:px-4 sm:py-6">
         {/* MAIN NEWS HEADER AND RESPONSIVE NEWS LAYOUT */}
@@ -100,7 +109,7 @@ export default async function Home() {
               {/* FEATURED NEWS + RIGHT SIDE NEWS */}
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.55fr_1fr]">
                 {mainNews && (
-                  <Link
+                  <a
                     href={getNewsUrl(mainNews.slug)}
                     className="overflow-hidden rounded-xl bg-white shadow transition hover:shadow-lg"
                   >
@@ -124,18 +133,18 @@ export default async function Home() {
                         {mainNews.title}
                       </h3>
                       <p className="mt-2 line-clamp-2 text-sm leading-6 text-gray-600">
-                        {stripNewsHtml(mainNews.content)}
+                        {stripNewsHtml(mainNewsContent)}
                       </p>
                       <span className="mt-2 block text-xs text-gray-500">
                         {new Date(mainNews.createdAt).toLocaleDateString("hi-IN", { timeZone: "Asia/Kolkata" })}
                       </span>
                     </div>
-                  </Link>
+                  </a>
                 )}
 
                 <div className="divide-y rounded-xl bg-white px-3 shadow">
                   {sideNews.map((item) => (
-                    <Link
+                    <a
                       key={item.id}
                       href={getNewsUrl(item.slug)}
                       className="flex gap-3 py-3 transition hover:text-red-600"
@@ -163,7 +172,7 @@ export default async function Home() {
                           {new Date(item.createdAt).toLocaleDateString("hi-IN", { timeZone: "Asia/Kolkata" })}
                         </span>
                       </div>
-                    </Link>
+                    </a>
                   ))}
                 </div>
               </div>
@@ -172,7 +181,7 @@ export default async function Home() {
               {bottomNews.length > 0 && (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                   {bottomNews.map((item) => (
-                    <Link
+                    <a
                       key={item.id}
                       href={getNewsUrl(item.slug)}
                       className="overflow-hidden rounded-lg bg-white shadow transition hover:-translate-y-1 hover:shadow-md"
@@ -197,7 +206,7 @@ export default async function Home() {
                           {item.title}
                         </h3>
                       </div>
-                    </Link>
+                    </a>
                   ))}
                 </div>
               )}
@@ -210,7 +219,7 @@ export default async function Home() {
                   </h3>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     {olderNews.map((item) => (
-                      <Link
+                      <a
                         key={item.id}
                         href={getNewsUrl(item.slug)}
                         className="flex gap-2 rounded-lg bg-white p-2 shadow transition hover:text-red-600"
@@ -228,7 +237,7 @@ export default async function Home() {
                         <h3 className="line-clamp-3 text-xs font-semibold leading-snug">
                           {item.title}
                         </h3>
-                      </Link>
+                      </a>
                     ))}
                   </div>
                 </section>
@@ -236,6 +245,7 @@ export default async function Home() {
             </>
           )}
         </section>
+
         {/* SPACE */}
         <div className="h-8 w-full sm:h-24" />
 
@@ -250,7 +260,7 @@ export default async function Home() {
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {shortNews.slice(0, 6).map((item) => (
-                <Link
+                <a
                   key={item.id}
                   href={getNewsUrl(item.slug)}
                   className="block overflow-hidden rounded-xl bg-white shadow transition hover:-translate-y-1 hover:shadow-lg"
@@ -284,14 +294,13 @@ export default async function Home() {
                       पढ़ें पूरी खबर →
                     </div>
                   </div>
-                </Link>
+                </a>
               ))}
             </div>
           </section>
         )}
       </div>
 
-      
       {/* FOOTER */}
       <footer className="mt-10 border-t border-gray-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-8 text-center">
@@ -307,26 +316,26 @@ export default async function Home() {
             aria-label="Footer navigation"
             className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm"
           >
-            <Link
+            <a
               href="/about"
               className="text-gray-700 hover:text-red-600"
             >
               About Us
-            </Link>
+            </a>
 
-            <Link
+            <a
               href="/contact"
               className="text-gray-700 hover:text-red-600"
             >
               Contact Us
-            </Link>
+            </a>
 
-            <Link
+            <a
               href="/privacy-policy"
               className="text-gray-700 hover:text-red-600"
             >
               Privacy Policy
-            </Link>
+            </a>
           </nav>
 
           <p className="mt-4 text-sm text-gray-500">
@@ -334,8 +343,6 @@ export default async function Home() {
           </p>
         </div>
       </footer>
-
-
     </main>
   );
 }
